@@ -1,0 +1,100 @@
+CREATE TABLE notebook (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        TEXT NOT NULL,
+    created_at  INTEGER NOT NULL
+);
+
+CREATE TABLE note (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    title           TEXT NOT NULL,
+    content_md      TEXT NOT NULL DEFAULT '',
+    notebook_id     INTEGER REFERENCES notebook(id) ON DELETE SET NULL,
+    created_at      INTEGER NOT NULL,
+    updated_at      INTEGER NOT NULL
+);
+
+CREATE TABLE notebook_event (
+    notebook_id     INTEGER NOT NULL REFERENCES notebook(id) ON DELETE CASCADE,
+    event_id        INTEGER NOT NULL REFERENCES event(id) ON DELETE CASCADE,
+    PRIMARY KEY (notebook_id, event_id)
+);
+
+CREATE TABLE note_event (
+    note_id         INTEGER NOT NULL REFERENCES note(id) ON DELETE CASCADE,
+    event_id        INTEGER NOT NULL REFERENCES event(id) ON DELETE CASCADE,
+    PRIMARY KEY (note_id, event_id)
+);
+
+CREATE INDEX idx_note_notebook ON note(notebook_id);
+
+-- ---------- notebook ----------
+
+selectAllNotebooks:
+SELECT * FROM notebook ORDER BY name;
+
+selectNotebooksByEvent:
+SELECT DISTINCT notebook.* FROM notebook
+JOIN notebook_event ON notebook.id = notebook_event.notebook_id
+WHERE notebook_event.event_id = ? ORDER BY notebook.name;
+
+insertNotebook:
+INSERT INTO notebook (name, created_at) VALUES (?, ?);
+
+updateNotebook:
+UPDATE notebook SET name = ? WHERE id = ?;
+
+deleteNotebook:
+DELETE FROM notebook WHERE id = ?;
+
+linkNotebookToEvent:
+INSERT OR IGNORE INTO notebook_event (notebook_id, event_id) VALUES (?, ?);
+
+unlinkNotebookFromEvent:
+DELETE FROM notebook_event WHERE notebook_id = ? AND event_id = ?;
+
+unlinkNotesInNotebookFromEvent:
+DELETE FROM note_event
+WHERE event_id = :eventId
+  AND note_id IN (SELECT id FROM note WHERE notebook_id = :notebookId);
+
+-- ---------- note ----------
+
+selectAllNotes:
+SELECT * FROM note ORDER BY updated_at DESC;
+
+selectNotesByNotebook:
+SELECT * FROM note WHERE notebook_id = ? ORDER BY updated_at DESC;
+
+selectLooseNotes:
+SELECT * FROM note WHERE notebook_id IS NULL ORDER BY updated_at DESC;
+
+selectNotesByEvent:
+SELECT DISTINCT note.* FROM note
+WHERE note.id IN (SELECT note_id FROM note_event WHERE event_id = :eventId)
+   OR note.notebook_id IN (SELECT notebook_id FROM notebook_event WHERE event_id = :eventId)
+ORDER BY note.created_at;
+
+selectNoteById:
+SELECT * FROM note WHERE id = ?;
+
+searchNotes:
+SELECT * FROM note WHERE title LIKE '%' || :query || '%' OR content_md LIKE '%' || :query || '%' ORDER BY updated_at DESC;
+
+insertNote:
+INSERT INTO note (title, content_md, notebook_id, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?);
+
+updateNote:
+UPDATE note SET title = ?, content_md = ?, notebook_id = ?, updated_at = ? WHERE id = ?;
+
+deleteNote:
+DELETE FROM note WHERE id = ?;
+
+linkNoteToEvent:
+INSERT OR IGNORE INTO note_event (note_id, event_id) VALUES (?, ?);
+
+unlinkNoteFromEvent:
+DELETE FROM note_event WHERE note_id = ? AND event_id = ?;
+
+lastInsertRowId:
+SELECT last_insert_rowid();

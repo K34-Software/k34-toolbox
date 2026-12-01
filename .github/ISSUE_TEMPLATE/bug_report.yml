@@ -1,0 +1,40 @@
+name: Informe de error / Bug report
+description: Algo no funciona como debería / Something doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¿Es un problema de seguridad? **No abras un issue**: sigue SECURITY.md.
+        Security issue? **Do not open an issue**: see SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: Versión de K34 Toolbox / Version
+      description: Ajustes → Acerca de / Settings → About
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Sistema operativo / OS
+      options: [macOS, Windows]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo / Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Qué esperabas y qué pasó / Expected vs. actual
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Capturas o detalles / Screenshots or details
+      description: No incluyas datos personales ni de clientes. / Do not include personal or client data.

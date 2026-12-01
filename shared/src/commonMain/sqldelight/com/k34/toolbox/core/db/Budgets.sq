@@ -1,0 +1,124 @@
+CREATE TABLE client (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        TEXT NOT NULL,
+    tax_id      TEXT,
+    address     TEXT,
+    created_at  INTEGER NOT NULL
+);
+
+CREATE TABLE budget (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_id           INTEGER REFERENCES client(id) ON DELETE SET NULL,
+    is_template         INTEGER NOT NULL DEFAULT 0,
+    status              TEXT NOT NULL DEFAULT 'draft',
+    total_base_cents        INTEGER NOT NULL DEFAULT 0,
+    total_vat_cents          INTEGER NOT NULL DEFAULT 0,
+    total_withholding_cents  INTEGER NOT NULL DEFAULT 0,
+    total_amount_cents        INTEGER NOT NULL DEFAULT 0,
+    created_at          INTEGER NOT NULL,
+    updated_at          INTEGER NOT NULL,
+    note                TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE budget_line (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    budget_id           INTEGER NOT NULL REFERENCES budget(id) ON DELETE CASCADE,
+    concept             TEXT NOT NULL,
+    description         TEXT NOT NULL DEFAULT '',
+    quantity            REAL NOT NULL DEFAULT 1,
+    unit_price_cents     INTEGER NOT NULL DEFAULT 0,
+    vat_rate            REAL NOT NULL DEFAULT 21,
+    withholding_rate    REAL NOT NULL DEFAULT 0,
+    sort_order          INTEGER NOT NULL DEFAULT 0
+);
+
+-- Catálogo de artículos reutilizables entre presupuestos: al añadir una línea
+-- se puede elegir uno ya usado antes en vez de escribirlo desde cero.
+CREATE TABLE article (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    concept             TEXT NOT NULL,
+    description         TEXT NOT NULL DEFAULT '',
+    unit_price_cents    INTEGER NOT NULL DEFAULT 0,
+    vat_rate            REAL NOT NULL DEFAULT 21,
+    created_at          INTEGER NOT NULL
+);
+
+CREATE INDEX idx_budget_client ON budget(client_id);
+CREATE INDEX idx_budget_line_budget ON budget_line(budget_id);
+
+-- ---------- client ----------
+
+selectAllClients:
+SELECT * FROM client ORDER BY name;
+
+insertClient:
+INSERT INTO client (name, tax_id, address, created_at) VALUES (?, ?, ?, ?);
+
+updateClient:
+UPDATE client SET name = ?, tax_id = ?, address = ? WHERE id = ?;
+
+deleteClient:
+DELETE FROM client WHERE id = ?;
+
+-- ---------- budget ----------
+
+selectAllBudgets:
+SELECT * FROM budget WHERE is_template = 0 ORDER BY updated_at DESC;
+
+selectAllTemplates:
+SELECT * FROM budget WHERE is_template = 1 ORDER BY updated_at DESC;
+
+selectBudgetById:
+SELECT * FROM budget WHERE id = ?;
+
+insertBudget:
+INSERT INTO budget (client_id, is_template, status, total_base_cents, total_vat_cents, total_withholding_cents, total_amount_cents, created_at, updated_at, note)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateBudgetTotals:
+UPDATE budget
+SET total_base_cents = ?, total_vat_cents = ?, total_withholding_cents = ?, total_amount_cents = ?, updated_at = ?, note = ?
+WHERE id = ?;
+
+updateBudgetStatus:
+UPDATE budget SET status = ?, updated_at = ? WHERE id = ?;
+
+deleteBudget:
+DELETE FROM budget WHERE id = ?;
+
+-- ---------- budget_line ----------
+
+selectLinesForBudget:
+SELECT * FROM budget_line WHERE budget_id = ? ORDER BY sort_order;
+
+insertBudgetLine:
+INSERT INTO budget_line (budget_id, concept, description, quantity, unit_price_cents, vat_rate, withholding_rate, sort_order)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+updateBudgetLine:
+UPDATE budget_line
+SET concept = ?, description = ?, quantity = ?, unit_price_cents = ?, vat_rate = ?, withholding_rate = ?
+WHERE id = ?;
+
+deleteBudgetLine:
+DELETE FROM budget_line WHERE id = ?;
+
+deleteLinesForBudget:
+DELETE FROM budget_line WHERE budget_id = ?;
+
+-- ---------- article ----------
+
+selectAllArticles:
+SELECT * FROM article ORDER BY concept;
+
+insertArticle:
+INSERT INTO article (concept, description, unit_price_cents, vat_rate, created_at) VALUES (?, ?, ?, ?, ?);
+
+updateArticle:
+UPDATE article SET concept = ?, description = ?, unit_price_cents = ?, vat_rate = ? WHERE id = ?;
+
+deleteArticle:
+DELETE FROM article WHERE id = ?;
+
+lastInsertRowId:
+SELECT last_insert_rowid();

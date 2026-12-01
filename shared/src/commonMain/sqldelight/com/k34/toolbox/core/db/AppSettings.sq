@@ -1,0 +1,55 @@
+CREATE TABLE app_settings (
+    id                  INTEGER PRIMARY KEY CHECK (id = 1),
+    theme               TEXT NOT NULL DEFAULT 'SYSTEM',
+    language            TEXT NOT NULL DEFAULT 'es',
+    data_folder_path    TEXT,
+    calendar_enabled    INTEGER NOT NULL DEFAULT 1,
+    notes_enabled       INTEGER NOT NULL DEFAULT 1,
+    budgets_enabled     INTEGER NOT NULL DEFAULT 1,
+    expenses_enabled    INTEGER NOT NULL DEFAULT 1,
+    last_backup_at      INTEGER,
+    first_day_of_week   TEXT,
+    company_name        TEXT NOT NULL DEFAULT '',
+    company_nif         TEXT NOT NULL DEFAULT '',
+    company_address     TEXT NOT NULL DEFAULT '',
+    budget_validity_days INTEGER,
+    default_attachment_mode TEXT NOT NULL DEFAULT 'copy',
+    company_logo_path  TEXT
+);
+
+INSERT INTO app_settings (id) VALUES (1);
+
+selectSettings:
+SELECT * FROM app_settings WHERE id = 1;
+
+updateTheme:
+UPDATE app_settings SET theme = ? WHERE id = 1;
+
+updateLanguage:
+UPDATE app_settings SET language = ? WHERE id = 1;
+
+updateDataFolderPath:
+UPDATE app_settings SET data_folder_path = ? WHERE id = 1;
+
+updateModulesEnabled:
+UPDATE app_settings
+SET calendar_enabled = ?, notes_enabled = ?, budgets_enabled = ?, expenses_enabled = ?
+WHERE id = 1;
+
+updateLastBackupAt:
+UPDATE app_settings SET last_backup_at = ? WHERE id = 1;
+
+updateFirstDayOfWeek:
+UPDATE app_settings SET first_day_of_week = ? WHERE id = 1;
+
+updateCompanyInfo:
+UPDATE app_settings SET company_name = ?, company_nif = ?, company_address = ? WHERE id = 1;
+
+updateBudgetValidityDays:
+UPDATE app_settings SET budget_validity_days = ? WHERE id = 1;
+
+updateDefaultAttachmentMode:
+UPDATE app_settings SET default_attachment_mode = ? WHERE id = 1;
+
+updateCompanyLogoPath:
+UPDATE app_settings SET company_logo_path = ? WHERE id = 1;

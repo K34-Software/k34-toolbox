@@ -1,0 +1,33 @@
+K34 Toolbox
+Copyright 2026 K34 Software
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Icons
+-----
+The following interface icons are original works created for K34 Toolbox
+with the assistance of Claude (Anthropic), and are distributed under the
+Apache License, Version 2.0 as part of this product:
+
+  ic_budgets, ic_calendar, ic_expenses, ic_folder, ic_menu_dots,
+  ic_note_folio, ic_notes, ic_pin, ic_save_document, ic_today
+
+All other icons in shared/src/commonMain/composeResources/drawable/ come from
+Feather Icons (https://feathericons.com), Copyright (c) 2013-2023 Cole Bemis,
+licensed under the MIT License (see licenses/feather-MIT.txt).
+
+Third-party software
+--------------------
+The distributed application bundles third-party libraries and a Java runtime,
+each under its own license. The full list is in THIRD_PARTY_LICENSES.md.
+Notably:
+
+  - SQLite (bundled in org.xerial:sqlite-jdbc) is in the public domain.
+  - OpenPDF is used under the Mozilla Public License 2.0 (dual-licensed with
+    LGPL 2.1); its source code is available at
+    https://github.com/LibrePDF/OpenPDF
+  - The bundled Java runtime (OpenJDK 21) is licensed under the GNU General
+    Public License, version 2, with the Classpath Exception.
+
+"K34 Toolbox", "K34 Software" and the K34 logo are not licensed under
+Apache-2.0; see the trademark notice in README.md.

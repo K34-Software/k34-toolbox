@@ -1,0 +1,84 @@
+CREATE TABLE expense_category (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    name                TEXT NOT NULL,
+    color_hex           TEXT NOT NULL,
+    monthly_limit_cents INTEGER
+);
+
+CREATE TABLE expense (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    type        TEXT NOT NULL,
+    amount_cents INTEGER NOT NULL,
+    category_id INTEGER REFERENCES expense_category(id) ON DELETE SET NULL,
+    date        INTEGER NOT NULL,
+    note        TEXT,
+    created_at  INTEGER NOT NULL,
+    -- 'once' | 'monthly' | 'quarterly' | 'yearly'. Distinto de recurrence_group_id:
+    -- este define la periodicidad, ese agrupa las instancias de una misma serie.
+    frequency   TEXT NOT NULL DEFAULT 'once',
+    -- Agrupa todas las instancias generadas de una misma serie recurrente. Sin FK
+    -- real (no REFERENCES expense(id)) a propósito: si tuviera ON DELETE SET NULL,
+    -- borrar la instancia "cabeza" de la serie desvincularía a todas las demás.
+    -- generateDueRecurrences (ver ExpensesRepositoryImpl) usa la última instancia
+    -- de cada grupo (por fecha) como plantilla para generar la siguiente.
+    recurrence_group_id INTEGER
+);
+
+CREATE INDEX idx_expense_category ON expense(category_id);
+CREATE INDEX idx_expense_date ON expense(date);
+
+-- ---------- expense_category ----------
+
+selectAllExpenseCategories:
+SELECT * FROM expense_category ORDER BY name;
+
+insertExpenseCategory:
+INSERT INTO expense_category (name, color_hex, monthly_limit_cents) VALUES (?, ?, ?);
+
+updateExpenseCategory:
+UPDATE expense_category SET name = ?, color_hex = ?, monthly_limit_cents = ? WHERE id = ?;
+
+deleteExpenseCategory:
+DELETE FROM expense_category WHERE id = ?;
+
+-- ---------- expense ----------
+
+selectExpensesBetween:
+SELECT * FROM expense WHERE date >= :from AND date <= :to ORDER BY date DESC;
+
+selectExpenseById:
+SELECT * FROM expense WHERE id = ?;
+
+sumByCategoryBetween:
+SELECT category_id, SUM(amount_cents) AS total_cents
+FROM expense
+WHERE type = 'expense' AND date >= :from AND date <= :to
+GROUP BY category_id;
+
+insertExpense:
+INSERT INTO expense (type, amount_cents, category_id, date, note, created_at, frequency, recurrence_group_id)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+updateExpense:
+UPDATE expense SET type = ?, amount_cents = ?, category_id = ?, date = ?, note = ?, frequency = ?, recurrence_group_id = ?
+WHERE id = ?;
+
+updateRecurrenceGroupId:
+UPDATE expense SET recurrence_group_id = ? WHERE id = ?;
+
+deleteExpense:
+DELETE FROM expense WHERE id = ?;
+
+lastInsertRowId:
+SELECT last_insert_rowid();
+
+-- Última instancia (por fecha) de cada serie recurrente activa — usada por
+-- generateDueRecurrences como plantilla para generar la siguiente instancia.
+selectLatestPerRecurrenceGroup:
+SELECT e.* FROM expense e
+INNER JOIN (
+    SELECT recurrence_group_id, MAX(date) AS max_date
+    FROM expense
+    WHERE recurrence_group_id IS NOT NULL
+    GROUP BY recurrence_group_id
+) latest ON e.recurrence_group_id = latest.recurrence_group_id AND e.date = latest.max_date;

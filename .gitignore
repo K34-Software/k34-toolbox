@@ -1,0 +1,40 @@
+*.iml
+.kotlin
+.gradle
+**/build/
+xcuserdata
+!src/**/build/
+local.properties
+.idea
+.DS_Store
+captures
+.externalNativeBuild
+.cxx
+*.xcodeproj/*
+!*.xcodeproj/project.pbxproj
+!*.xcodeproj/xcshareddata/
+!*.xcodeproj/project.xcworkspace/
+!*.xcworkspace/contents.xcworkspacedata
+**/xcshareddata/WorkspaceSettings.xcsettings
+node_modules/
+
+# K34 Toolbox: datos locales y artefactos que nunca deben versionarse
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+.claude/
+local.properties
+.idea/
+.DS_Store
+build/
+.gradle/
+*.log
+/dist/
+# Documentos de trabajo privados (no se publican)
+AUDIT_PRELANZAMIENTO.md
+PARA_LA_WEB.md
+
+# Bases de datos de referencia del esquema (SQLDelight): SÍ se versionan
+!shared/src/commonMain/sqldelight/databases/*.db
