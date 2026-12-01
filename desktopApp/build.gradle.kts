@@ -46,6 +46,8 @@ compose.desktop {
             }
             windows {
                 menuGroup = "K34 Software"
+                shortcut = true          // crea el acceso directo en el escritorio
+                perUserInstall = true
                 // NUNCA cambiar este UUID: Windows lo usa para reconocer que un .msi
                 // nuevo es una actualización de la app instalada y no otra app distinta.
                 upgradeUuid = "d819e0a9-223c-433f-81d6-0d59803bf24d"
