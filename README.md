@@ -1,4 +1,10 @@
 <p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/k34-toolbox-horizontal-fondo-oscuro.svg">
+    <img alt="K34 Toolbox" src="branding/k34-toolbox-horizontal-fondo-claro.svg" width="480">
+  </picture>
+</p>
+<p align="center">
   <img src="branding/k34-toolbox.png" alt="Logo de K34 Toolbox" width="140">
 </p>
 
