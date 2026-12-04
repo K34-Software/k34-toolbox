@@ -4,7 +4,7 @@
 # del manifest del jar (ver shared/build.gradle.kts), que es de donde lo lee
 # en runtime AppVersion.kt para la seccion "Acerca de" de Ajustes.
 appVersion = "1.0.0"
-androidx-lifecycle = "2.11.0-beta01"
+androidx-lifecycle = "2.11.0"
 composeMultiplatform = "1.11.1"
 kotlin = "2.4.10"
 kotlinx-coroutines = "1.11.0"
