@@ -5,7 +5,7 @@
 # en runtime AppVersion.kt para la seccion "Acerca de" de Ajustes.
 appVersion = "1.0.0"
 androidx-lifecycle = "2.11.0-beta01"
-composeMultiplatform = "1.11.1"
+composeMultiplatform = "1.12.2"
 kotlin = "2.4.10"
 kotlinx-coroutines = "1.11.0"
 material3 = "1.11.0-alpha07"
